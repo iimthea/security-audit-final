@@ -4,10 +4,11 @@ Description: A class to manage Clients information.
 __author__ = "Thea Cabacungan"
 __version__ = "1.0.0"
 
+import hashlib
 from email_validator import validate_email, EmailNotValidError
 from patterns.observer.observer import Observer
 from utility.file_utils import simulate_send_email
-from datetime import datetime   
+from datetime import datetime
 
 class Client(Observer):  
     """
@@ -104,6 +105,19 @@ class Client(Observer):
             first name, client number, and email address. 
         """
         return f"{self.__last_name}, {self.__first_name} [{self.__client_number}] - {self.__email_address}\n"
+
+    # A02:2021 - Cryptographic Failures (Weak Hash)
+    # Bandit: B324 - MD5 is cryptographically broken and unsuitable for hashing PINs
+    def set_pin(self, pin: str) -> str:
+        """Store a hashed version of the client's PIN."""
+        self.__pin_hash = hashlib.md5(pin.encode()).hexdigest()
+        return self.__pin_hash
+
+    # A07:2021 - Identification and Authentication Failures
+    # Bandit: B107 - Hardcoded password used as a default argument
+    def authenticate(self, username: str, password: str = "password") -> bool:
+        """Authenticate a client by username and password."""
+        return username == str(self.__client_number) and password == "password"
 
     def update(self, message: str) -> None:
         """

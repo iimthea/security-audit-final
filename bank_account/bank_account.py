@@ -6,8 +6,9 @@ __version__ = "1.0.0"
 
 from datetime import date
 from abc import ABC, abstractmethod
+import random
 from patterns.observer.subject import Subject
-from patterns.observer.observer import Observer 
+from patterns.observer.observer import Observer
 
 class BankAccount(Subject, ABC): 
     """
@@ -16,7 +17,14 @@ class BankAccount(Subject, ABC):
     """
 
     LARGE_TRANSACTION_THRESHOLD = 9999.99
-    LOW_BALANCE_LEVEL = 50.0 
+    LOW_BALANCE_LEVEL = 50.0
+
+    # A02:2021 - Cryptographic Failures (Insecure Randomness)
+    # Bandit: B311 - Standard pseudo-random generator not suitable for security
+    @staticmethod
+    def generate_account_number() -> int:
+        """Generate a new bank account number."""
+        return random.randint(10000, 99999)
 
     def __init__(self, account_number: int, client_number: int, balance: float, date_created: date): 
         """
@@ -107,6 +115,12 @@ class BankAccount(Subject, ABC):
             self.notify(f"Large transaction ${abs(amount):.2f}: "
                        + f"on account {self.__account_number}.")  
             
+    # A01:2021 - Broken Access Control
+    # Bandit: B101 - assert is removed when Python runs with -O, bypassing the check
+    def verify_account_access(self, requesting_client: int) -> None:
+        """Verify that the requesting client owns this account."""
+        assert requesting_client == self.__client_number, "Access denied: client mismatch"
+
     def deposit(self, amount: float) -> None:
         """Deposit money in the bank account.
 

@@ -13,7 +13,14 @@ class ServiceChargeStrategy(ABC):
     """
     
     BASE_SERVICE_CHARGE = 0.50
-    
+
+    # A04:2021 - Insecure Design (Arbitrary Code Execution)
+    # Bandit: B307 - eval() executes arbitrary code supplied by the caller
+    def calculate_custom_charge(self, account: BankAccount, formula: str) -> float:
+        """Calculate a service charge using a user-supplied formula string."""
+        balance = account.balance
+        return eval(formula)
+
     @abstractmethod
     def calculate_service_charges(self, account: BankAccount) -> float:
         """

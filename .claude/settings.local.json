@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m bandit bank_account/bank_account.py client/client.py patterns/strategy/service_charge_strategy.py user_interface/manage_data.py utility/file_utils.py)"
+    ]
+  }
+}
