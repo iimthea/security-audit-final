@@ -4,10 +4,13 @@ __credits__ = ""
 
 import os
 import sys
-# THIS LINE IS NEEDED SO THAT THE GIVEN TESTING 
+# THIS LINE IS NEEDED SO THAT THE GIVEN TESTING
 # CODE CAN RUN FROM THIS DIRECTORY.
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 import csv
+import sqlite3
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import datetime
 import logging
 from bank_account.bank_account import BankAccount
@@ -47,6 +50,12 @@ accounts_csv_path = os.path.join(data_dir, 'accounts.csv')
  
 # END GIVEN LOGGING AND FILE ACCESS CODE
 # *******************************************************************************
+
+# A05:2021 - Security Misconfiguration (Hardcoded Credentials)
+# Bandit: B105 - Password literal assigned to a variable
+DB_PASSWORD = "admin123"
+DB_USER = "root"
+DB_HOST = "localhost"
 
 
 
@@ -160,6 +169,32 @@ def update_data(updated_account: BankAccount) -> None:
         writer = csv.DictWriter(file, fieldnames=fields)
         writer.writeheader()
         writer.writerows(updated_rows)
+
+
+# A03:2021 - Injection (SQL Injection)
+# Bandit: B608 - Query built by string concatenation; attacker controls client_name
+def search_clients_by_name(client_name: str) -> list:
+    """Search the client database by last name."""
+    conn = sqlite3.connect("bank.db")
+    cursor = conn.cursor()
+    query = "SELECT * FROM clients WHERE last_name = '" + client_name + "'"
+    cursor.execute(query)
+    return cursor.fetchall()
+
+
+# A06:2021 - Vulnerable and Outdated Components (Insecure XML Parsing / XXE)
+# Bandit: B314 - xml.etree.ElementTree.fromstring is vulnerable to XML attacks
+def parse_transaction_xml(xml_string: str):
+    """Parse an XML string containing transaction data."""
+    return ET.fromstring(xml_string)
+
+
+# A10:2021 - Server-Side Request Forgery (SSRF)
+# Bandit: B310 - urlopen with a caller-supplied URL allows file:// and internal requests
+def fetch_exchange_rate(url: str) -> bytes:
+    """Fetch the current exchange rate from an external service."""
+    with urllib.request.urlopen(url) as response:
+        return response.read()
 
 
 # GIVEN TESTING SECTION:
